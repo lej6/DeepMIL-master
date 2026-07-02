@@ -1,0 +1,39 @@
+# Large datasets and generated features
+dataset/
+dataset_5crop_avg/
+DeepMIL-master/
+
+# Training outputs and checkpoints
+ckpt/
+*.pkl
+*.pt
+*.pth
+*.ckpt
+
+# Archives and raw downloads
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Python/cache/editor files
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+.ipynb_checkpoints/
+
+# Generated evaluation outputs
+fpr.npy
+tpr.npy
+precision.npy
+recall.npy
+offline_avg_ucf_i3d.log
+
+# Local logs/temp
+*.log
+*.tmp
+
+# Local backup files
+*.bak*
