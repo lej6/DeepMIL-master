@@ -3,7 +3,7 @@ import torch
 from sklearn.metrics import auc, roc_curve, precision_recall_curve, average_precision_score
 
 
-def test(dataloader, model, args, viz, device):
+def test(dataloader, model, args, viz, device, use_proto_score=None):
     """
     Evaluate XD-Violence with features already aggregated by Dataset.
 
@@ -17,10 +17,9 @@ def test(dataloader, model, args, viz, device):
 
         for _, input in enumerate(dataloader):
             input = input.to(device)
-            logits = model(inputs=input)
-            logits = torch.squeeze(logits, 1)
-            logits = torch.squeeze(logits, 0)
-            pred = torch.cat((pred, logits))
+            logits = model(inputs=input, use_proto_score=use_proto_score)
+            scores = logits.view(-1)
+            pred = torch.cat((pred, scores))
 
         gt = np.load(args.gt)
         pred = pred.cpu().detach().numpy()

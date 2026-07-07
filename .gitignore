@@ -32,6 +32,7 @@ recall.npy
 offline_avg_ucf_i3d.log
 
 # Local logs/temp
+logs/
 *.log
 *.tmp
 

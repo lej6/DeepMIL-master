@@ -44,7 +44,7 @@ if __name__ == '__main__':
                               batch_size=1, shuffle=False,  ####
                               num_workers=args.workers, pin_memory=False)
 
-    model = Model(args.feature_size)
+    model = Model(args.feature_size, args)
     for name, value in model.named_parameters():
         print(name)
 
@@ -57,13 +57,18 @@ if __name__ == '__main__':
     optimizer = optim.Adam(model.parameters(),
                             lr=args.lr, weight_decay=0.00005)
     scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.5)
-    auc = test(test_loader, model, args, viz, device)
+    eval_use_proto_score = args.proto_score_warmup <= 0
+    model.use_proto_score = eval_use_proto_score
+    auc = test(test_loader, model, args, viz, device, use_proto_score=eval_use_proto_score)
     for epoch in range(args.max_epoch):
         scheduler.step()
-        train(train_nloader, train_aloader, model, args.batch_size, optimizer, viz, device)
+        model.use_proto_score = epoch >= args.proto_score_warmup
+        train(train_nloader, train_aloader, model, args.batch_size, optimizer, viz, device, args, epoch)
         if epoch % 1 == 0 and not epoch == 0:
             torch.save(model.state_dict(), './ckpt/'+args.model_name+'{}-i3d.pkl'.format(epoch))
-        roc_auc, pr_auc, ap = test(test_loader, model, args, viz, device)
+        eval_use_proto_score = epoch >= args.proto_score_warmup
+        model.use_proto_score = eval_use_proto_score
+        roc_auc, pr_auc, ap = test(test_loader, model, args, viz, device, use_proto_score=eval_use_proto_score)
         print('Epoch {}/{}: ROC-AUC:{:.8f}, PR-AUC:{:.8f}, AP:{:.8f}'.format(
                 epoch, args.max_epoch, roc_auc, pr_auc, ap
                 ))
